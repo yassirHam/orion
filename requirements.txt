@@ -1,10 +1,15 @@
-# ORION Sprint 1 — vision baseline
+# ORION (Sprint 1 + Months 1-2)
 # torch / torchvision are expected to be installed already (CPU is fine).
 #   pip install torch torchvision --index-url https://download.pytorch.org/whl/cpu
 torch>=2.2
 torchvision>=0.17
 numpy>=1.26
+scipy>=1.11            # connected components for AUPRO / region detection
 scikit-learn>=1.4
 matplotlib>=3.8
 pillow>=10.2
 pyyaml>=6.0
+transformers>=4.56     # DINOv2, CLIP, SmolVLM
+huggingface_hub>=0.34  # pinned dataset / model downloads
+tifffile>=2024.1       # 3D-ADAM depth maps
+imagecodecs>=2024.1    # LZW-compressed TIFFs

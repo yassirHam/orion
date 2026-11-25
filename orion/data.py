@@ -26,13 +26,10 @@ Leakage prevention
 from __future__ import annotations
 
 import hashlib
-import os
 import random
-from dataclasses import dataclass, field
+from dataclasses import dataclass
 from pathlib import Path
 
-import numpy as np
-import torch
 from PIL import Image
 from torch.utils.data import Dataset
 from torchvision import transforms
@@ -85,7 +82,7 @@ def deterministic_split(
         by_label.setdefault(s.label, []).append(s)
 
     train, val = [], []
-    for label, items in sorted(by_label.items()):
+    for _label, items in sorted(by_label.items()):
         items = items[:]  # copy
         rng.shuffle(items)
         n_val = int(round(len(items) * val_fraction))

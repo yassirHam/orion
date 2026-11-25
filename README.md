@@ -1,90 +1,71 @@
-# ORION — Sprint 1 (AI Research)
+# ORION — multimodal, explainable industrial AI (research track)
 
-A **reproducible industrial-anomaly vision baseline** in PyTorch. Sprint 1
-establishes a defensible dataset choice (MVTec AD) and a baseline that can be
-**rerun from recorded configuration**, with documented evaluation and failure
-cases — before any multimodal fusion.
-
-> **Sprint 1 completion criterion:** *the baseline can be rerun from recorded
-> configuration, and its evaluation results and failure cases are documented.*
+| sprint / month | scope (Yassir: Vision / VLM / fusion / time series) | docs |
+|---|---|---|
+| Sprint 1 | reproducible supervised baseline on a synthetic MVTec-layout set | [docs/dataset.md](docs/dataset.md), [docs/failure_analysis.md](docs/failure_analysis.md) |
+| Month 1 | vision pipeline on **real MVTec AD** (7 categories): PatchCore with CNN vs ViT backbones, localisation, calibrated operating point, failure analysis | [docs/month1_vision.md](docs/month1_vision.md) |
+| Month 2 | CLIP zero/few-shot + vision-language fusion; generative VLM (VQA) + grounded reports; RGB+depth fusion on 3D-ADAM (RQ1); RUL time-series encoders on NASA C-MAPSS | [docs/month2_vlm.md](docs/month2_vlm.md), [docs/month2_fusion.md](docs/month2_fusion.md), [docs/month2_timeseries.md](docs/month2_timeseries.md) |
 
 ## Layout
 
 ```
 orion/
 ├── orion/
-│   ├── data.py            # MVTec-layout dataset, deterministic leakage-free splits (O1.2)
-│   ├── synth_data.py      # offline, deterministic MVTec-layout generator
-│   ├── model.py           # ResNet18 fine-tune / small CNN (O1.3)
-│   ├── evaluate.py        # precision/recall/F1, confusion matrix, AUROC (O1.4)
-│   └── reproducibility.py # seeds, git commit, hardware, timing, config hash (O1.5)
-├── scripts/train.py       # end-to-end runner → runs/<ts>_<hash>/
-├── configs/baseline.yaml  # the experiment config
-├── tests/                 # pipeline tests (splits, no leakage)
+│   ├── data.py, model.py, evaluate.py, synth_data.py   Sprint-1 baseline (unchanged)
+│   ├── reproducibility.py, experiment.py               seeds, git/hardware, run folders, mean±std tables
+│   ├── vision/      mvtec loader (masks, normal-only calibration split), backbones (WRN-50, DINOv2),
+│   │                PatchCore (greedy coreset, re-weighting), metrics (AUROC, AUPRO, F1-max, regions), viz
+│   ├── vlm/         CLIP zero/few-shot + calibrated fusion; SmolVLM yes/no scoring + grounded reports
+│   ├── fusion/      3D-ADAM loader (instance-level split), depth->normals, late/early fusion, paired bootstrap
+│   └── timeseries/  C-MAPSS pipeline (regime normalisation, unit split), LSTM / TCN / Transformer encoders
+├── scripts/         download_* (pinned + verified), run_anomaly, run_clip, run_vqa, run_fusion,
+│                    run_rul, tune_rul, report_m1, fetch_models, train (Sprint 1)
+├── configs/         one YAML per experiment
+├── tests/           36 unit tests (synthetic data only, no downloads)
 └── docs/
-    ├── dataset.md         # O1.1 dataset selection
-    └── failure_analysis.md# O1.6 baseline result + FP/FN analysis
 ```
 
 ## Setup
 
 ```bash
-pip install -r requirements.txt      # torch/torchvision CPU is fine
+python -m venv --system-site-packages .venv      # reuses an installed CPU torch
+.venv/bin/pip install -r requirements.txt
+pytest -q tests
 ```
 
-## Run the baseline (reproducible, offline)
+## Data (never committed; every source pinned to a commit and/or verified by SHA-256)
 
 ```bash
-# 1) generate the deterministic MVTec-layout stand-in
-python -m orion.synth_data --data-root data --category synthetic_widget
-
-# 2) train + evaluate; writes a self-contained run folder
-python -m scripts.train --config configs/baseline.yaml
+python -m scripts.download_mvtec --categories bottle cable hazelnut metal_nut screw carpet leather
+python -m scripts.download_3d                     # 3D-ADAM gears
+python -m scripts.download_cmapss                 # NASA C-MAPSS FD001-FD004 (sha256-checked)
+python -m scripts.fetch_models --only clip smolvlm
 ```
 
-To run on **real MVTec AD**: download/extract a category, point
-`dataset.root`/`dataset.category` at it (same code), and set
-`model.name: resnet18`, `model.pretrained: true` if you have network access.
-
-## What a run records (O1.5)
-
-Each run creates `runs/<timestamp>_<confighash>/` with:
-
-* `config.yaml` — resolved configuration
-* `manifest.json` — seed, **dataset version hash**, **git commit**, hardware,
-  training time, per-split class distributions
-* `model.pt` — best checkpoint (by validation accuracy)
-* `metrics.json` — accuracy, per-class P/R/F1, macro, confusion matrix, AUROC,
-  threshold
-* `confusion_matrix.png`
-* `predictions.csv` — per-sample `y_true,y_pred,score,path` (drives failure analysis)
-
-## Baseline result (seed=42, synthetic stand-in, small CNN, CPU)
-
-| Metric | Value |
-|--------|-------|
-| Accuracy | 0.983 |
-| Macro F1 | 0.973 |
-| AUROC | 1.000 |
-| Confusion (thresholded) | `[[48,0],[1,11]]` |
-| Training time | ~1.4 s (CPU) |
-
-See [`docs/failure_analysis.md`](docs/failure_analysis.md) for the FP/FN
-inspection and the key finding (naive supervised classification ≠ anomaly
-detection; evaluate with AUROC + a tuned threshold).
-
-## Tests
+## Experiments
 
 ```bash
-pytest -q        # verifies deterministic, stratified, leakage-free splits
+python -m scripts.run_anomaly --config configs/m1_patchcore_wrn50.yaml
+python -m scripts.run_anomaly --config configs/m1_patchcore_dinov2.yaml
+python -m scripts.report_m1 --cnn runs/<wrn50> --vit runs/<dinov2> --out docs/results_month1.md
+python -m scripts.run_clip   --config configs/m2_clip.yaml
+python -m scripts.run_vqa    --config configs/m2_vqa.yaml
+python -m scripts.run_fusion --config configs/m2_fusion_adam3d.yaml
+python -m scripts.tune_rul   --config configs/m2_rul_cmapss.yaml   # validation engines only
+python -m scripts.run_rul    --config configs/m2_rul_cmapss.yaml
 ```
 
-## Reproducibility checklist (O1.5)
+Each run writes `runs/<timestamp>_<experiment>_<confighash>/` with the
+resolved config, a manifest (git commit, hardware, dataset hashes, timings),
+per-category/per-seed metrics, `summary.json` and `summary.md`.
 
-- [x] Fixed seeds for Python/NumPy/PyTorch (+ deterministic cuDNN)
-- [x] Deterministic, stratified, **leakage-free** splits (asserted)
-- [x] Dataset version hash recorded per run
-- [x] Git commit recorded per run
-- [x] Config saved per run; config hash in the run name
-- [x] Model checkpoint saved
-- [x] Training time + hardware recorded
+## Headline results (details and caveats in the docs)
+
+| study | result |
+|---|---|
+| MVTec AD, 7 cat., PatchCore WRN-50 | image AUROC 99.2, pixel AUROC 98.7, AUPRO 93.6 (3 seeds) |
+| same, DINOv2 ViT-S/14 | 99.3 / 98.7 / **95.2** (ViT localises better, 3x slower on CPU) |
+| CLIP, 0-shot -> 1-shot -> calibrated VL fusion 1-shot | AUPRO 72.3 -> 89.8 -> **91.1** |
+| SmolVLM-256M as detector | AUROC 0.67 vs PatchCore 0.99 on the same images -> used only to describe |
+| RGB + depth late fusion (3D-ADAM, leak-free split) | 92.5 vs RGB 93.2: no general gain; significant only on rackgear (+5.9, CI > 0) |
+| C-MAPSS RUL, 4 subsets, test RMSE (cycles) | TCN 14.3, LSTM 14.4, Transformer 16.4, ridge 16.8 (mean over FD001-FD004, 3 seeds); 5.7-9.7 for engines with RUL <= 50 |

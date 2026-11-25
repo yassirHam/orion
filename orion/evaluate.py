@@ -18,7 +18,7 @@ from .data import CLASS_NAMES
 @torch.no_grad()
 def collect_predictions(model, loader, device):
     model.eval()
-    ys, preds, scores, paths_idx = [], [], [], []
+    ys, preds, scores, _paths_idx = [], [], [], []
     for xb, yb in loader:
         xb = xb.to(device)
         logits = model(xb)

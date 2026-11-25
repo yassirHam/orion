@@ -1,0 +1,27 @@
+# ORION Month 1 — same detector, Vision Transformer backbone (DINOv2 ViT-S/14)
+experiment: m1_patchcore_dinov2
+backbone: dinov2_s
+dataset:
+  root: data/mvtec_ad
+  categories: [bottle, cable, hazelnut, metal_nut, screw, carpet, leather]
+  resize: 512          # 448 / 14 = 32x32 patch grid (stride 14 px at 448)
+  crop: 448
+  eval_size: 224       # maps and masks evaluated in the same 224 frame as wrn50
+  val_fraction: 0.1
+patchcore:
+  coreset_ratio: 0.1
+  projection_dim: 128
+  num_neighbors: 9
+  normalize: true      # cosine kNN on ViT tokens
+  image_score: topk    # mean of top-1% patch distances (AnomalyDINO)
+  topk_fraction: 0.01
+blur_sigma: 4.0
+calibration:
+  image_quantile: 0.99
+  pixel_quantile: 0.999
+min_region_area: 16
+seeds: [0, 1, 2]
+batch_size: 8
+output:
+  dir: runs
+  n_visual: 6

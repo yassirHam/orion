@@ -1,0 +1,22 @@
+# ORION Month 2 — RGB + depth fusion on 3D-ADAM (additive manufacturing), RQ1
+experiment: m2_fusion_rgb_depth
+backbone: wrn50
+dataset:
+  root: data/adam_3d
+  categories: [spurgear, helicalgear2, rackgear, spiralgear]
+  protocol: instance_split        # leak-free: all views of a printed part on one side
+  size: 256                       # 32 x 32 patch grid (stride 8)
+  rgb_center_fraction: 0.55
+geometry:
+  slope_gain: 200                 # fixed depth-gradient gain for the normal rendering
+patchcore:
+  coreset_ratio: 0.25             # small banks (~40 images): keep more of them
+  projection_dim: 128
+  num_neighbors: 9
+  normalize: false
+  image_score: reweighted
+blur_sigma: 4.0
+seeds: [0, 1, 2]
+bootstrap: 1000
+output:
+  dir: runs

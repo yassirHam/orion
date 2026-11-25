@@ -1,0 +1,26 @@
+# ORION Month 1 — PatchCore with a CNN backbone (WideResNet-50-2, ImageNet)
+experiment: m1_patchcore_wrn50
+backbone: wrn50
+dataset:
+  root: data/mvtec_ad
+  categories: [bottle, cable, hazelnut, metal_nut, screw, carpet, leather]
+  resize: 256          # PatchCore protocol: resize 256, centre-crop 224
+  crop: 224
+  eval_size: 224       # common pixel frame for all backbones
+  val_fraction: 0.1    # normal-only calibration split carved from train/good
+patchcore:
+  coreset_ratio: 0.1
+  projection_dim: 128
+  num_neighbors: 9
+  normalize: false
+  image_score: reweighted
+blur_sigma: 4.0
+calibration:
+  image_quantile: 0.99   # ~1% false alarms expected on normal parts
+  pixel_quantile: 0.999
+min_region_area: 16
+seeds: [0, 1, 2]
+batch_size: 16
+output:
+  dir: runs
+  n_visual: 6

@@ -1,0 +1,15 @@
+# ORION Month 2 — vision-language anomaly detection (CLIP zero-/few-shot + fusion)
+experiment: m2_clip_vl_fusion
+model:
+  id: openai/clip-vit-base-patch16
+  revision: 5ef227a78de3f75873f373246dac80def63b0003   # safetensors conversion of the OpenAI weights
+  mid_layers: [6, 9]                                    # patch tokens for the few-shot visual memory
+dataset:
+  root: data/mvtec_ad
+  categories: [bottle, cable, hazelnut, metal_nut, screw, carpet, leather]
+  size: 224
+shots: [1, 2, 4]   # k=1: image-level calibration is undefined (one sample -> no spread), pixel-level is fine
+seeds: [0, 1, 2]
+blur_sigma: 4.0
+output:
+  dir: runs

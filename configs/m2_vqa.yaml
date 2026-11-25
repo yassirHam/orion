@@ -1,0 +1,14 @@
+# ORION Month 2 — generative VLM (VQA) vs. PatchCore, and grounded inspection reports
+experiment: m2_vlm_vqa
+model:
+  id: HuggingFaceTB/SmolVLM-256M-Instruct
+  revision: 7e3e67edbbed1bf9888184d9df282b700a323964
+categories: [bottle, cable, hazelnut, metal_nut, screw, carpet, leather]
+patchcore_run: runs/20261030-124550_m1_patchcore_wrn50_4deeee1c3715   # Month-1 run providing scores + maps
+per_class: 10
+seed: 0
+image_quantile: 0.99
+pixel_quantile: 0.999
+reports_per_category: 2
+output:
+  dir: runs

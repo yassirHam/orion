@@ -1,0 +1,35 @@
+# ORION Month 2 — time series: RUL on NASA C-MAPSS (LSTM vs temporal CNN vs Transformer)
+experiment: m2_rul_cmapss
+dataset:
+  root: data
+  subsets: [FD001, FD002, FD003, FD004]
+  window: 30
+  rul_cap: 125
+  val_fraction: 0.2         # of training ENGINES (unit-level split)
+model_names: [lstm, tcn, transformer]
+models:
+  lstm: { hidden: 64, layers: 2, dropout: 0.2 }
+  tcn: { channels: 64, kernel: 3, dilations: [1, 2, 4, 8], dropout: 0.2 }
+  transformer: { d_model: 64, heads: 4, layers: 2, dropout: 0.1, pool: last }
+train:                      # defaults (used by tune_rul.py as the grid base)
+  batch_size: 256
+  lr: 0.001
+  weight_decay: 0.0001
+  max_epochs: 80
+  patience: 15
+  lr_patience: 5
+  schedule: plateau
+# Selected by scripts/tune_rul.py on FD001 / seed 0 / validation-engine RMSE
+# only (run 20261030-200011_m2_rul_tuning_c4be479892a4, tuning.json: 14 of the
+# 16 grid points; the last two Transformer cosine/lr=3e-4 points were stopped
+# after every Transformer variant had stayed at 15.2-17.2 vs 12.2 for the TCN).
+# Test data is never evaluated during tuning.
+train_overrides:
+  lstm: { schedule: plateau, lr: 0.0003 }                                   # val 13.04
+  tcn: { schedule: cosine, lr: 0.0003, max_epochs: 50, patience: 50, warmup_epochs: 3 }   # val 12.23
+  transformer: { schedule: plateau, lr: 0.001 }                             # val 15.21 (pool: last)
+ridge_alpha: 10.0
+seeds: [0, 1, 2]
+threads: 2                  # one process per subset, 4 in parallel on 8 cores
+output:
+  dir: runs
