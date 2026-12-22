@@ -1,0 +1,208 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <link rel="icon" href="data:," />
+    <title>Orion · Inspection</title>
+    <link rel="stylesheet" href="style.css" />
+    <script type="module" src="scene.js"></script>
+    <script defer src="app.js"></script>
+  </head>
+  <body id="top" class="orion">
+    <main>
+      <div class="journey">
+        <div class="pin">
+          <header>
+            <div class="wrap">
+              <a href="#top" class="brand"
+                ><svg
+                  width="34"
+                  height="34"
+                  viewBox="0 0 36 36"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="2.5"
+                >
+                  <circle cx="18" cy="18" r="5" fill="currentColor" />
+                  <ellipse
+                    cx="18"
+                    cy="18"
+                    rx="17"
+                    ry="8"
+                    transform="rotate(-40 18 18)"
+                  />
+                  <circle cx="18" cy="18" r="14" /></svg
+                >Orion</a
+              >
+              <nav>
+                <a href="#story">How it works</a><a href="#lab">Inspection</a
+                ><a href="#details">Benchmarks</a>
+              </nav>
+              <a class="repo" href="#workspace"
+                >Open workspace &nbsp;
+                <svg
+                  width="13"
+                  height="13"
+                  viewBox="0 0 14 14"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="1.5"
+                  aria-hidden="true"
+                >
+                  <path d="M2 12L12 2M3 2H12V11" /></svg
+              ></a>
+            </div>
+          </header>
+          <h1>ORION</h1>
+          <canvas id="world" aria-hidden="true"></canvas>
+          <div id="front">
+            <div class="tagline">
+              Machine vision for<br />surface inspection.
+            </div>
+            <button id="reset">
+              <canvas width="164" height="164" aria-hidden="true"></canvas>↺
+              Reset view
+            </button>
+            <div class="controls">
+              <button id="sound">Sound off</button
+              ><a href="#story">Scroll to explore ↓</a
+              ><label
+                >Glass
+                <input
+                  aria-label="Glass intensity"
+                  type="range"
+                  value="80"
+                  min="0"
+                  max="100"
+                /><output>0.80</output></label
+              >
+            </div>
+          </div>
+          <div class="deck">
+            <article>
+              <small>Surface sample</small>
+              <div class="plot"></div>
+              <h3>Synthetic widget</h3>
+              <p>
+                A scratch crosses this sample. Would the classifier flag it for
+                review?
+              </p>
+            </article>
+            <article>
+              <small>Defect score</small>
+              <div class="plot"></div>
+              <h3>Scoring…</h3>
+              <p>
+                The CNN compares its defect score with the threshold selected on
+                validation images.
+              </p>
+            </article>
+            <article>
+              <small>Inspection decision</small>
+              <div class="plot"></div>
+              <h3>Waiting…</h3>
+              <p></p>
+            </article>
+            <div class="steps">
+              <a href="#story">01</a><a href="#score-step">02</a
+              ><a href="#action">03</a>
+            </div>
+          </div>
+        </div>
+        <div class="marker" id="story"></div>
+        <div class="marker" id="score-step"></div>
+        <div class="marker" id="action"></div>
+      </div>
+      <div id="workspace">
+        <div class="wrap">
+          <div class="row heading">
+            <h2>Vision lab</h2>
+            <a href="https://github.com/yassirHam/orion"
+              >GitHub
+              <svg
+                width="13"
+                height="13"
+                viewBox="0 0 14 14"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="1.5"
+                aria-hidden="true"
+              >
+                <path d="M2 12L12 2M3 2H12V11" /></svg
+            ></a>
+          </div>
+          <small class="badge" id="status" role="status">Connecting…</small>
+          <div class="metrics">
+            <div><small>Accuracy</small><strong>—</strong></div>
+            <div><small>Defect F1</small><strong>—</strong></div>
+            <div><small>Recall</small><strong>—</strong></div>
+            <div><small>Test images</small><strong>—</strong></div>
+          </div>
+          <section id="lab">
+            <h2>Image inspection</h2>
+            <div class="split">
+              <div>
+                <label id="drop"
+                  ><input
+                    type="file"
+                    accept="image/png,image/jpeg,image/webp"
+                  /><img hidden alt="Selected part" /><span
+                    >↑ &nbsp; Drop an image or browse</span
+                  ></label
+                >
+                <div class="actions">
+                  <button id="good">Good sample</button
+                  ><button id="scratch">Scratch sample</button>
+                </div>
+              </div>
+              <div class="result" aria-live="polite">
+                <small id="model">Connecting…</small>
+                <h3 id="decision">Awaiting image</h3>
+                <p id="message">
+                  Choose a synthetic sample or upload a PNG, JPEG or WebP up to
+                  8 MB. Processing stays on this machine.
+                </p>
+                <div class="track">
+                  <div id="score"></div>
+                  <i></i>
+                </div>
+                <small id="threshold"></small>
+                <p>
+                  Research baseline only. Scores on unrelated images are
+                  unreliable.
+                </p>
+              </div>
+            </div>
+          </section>
+          <section id="details">
+            <h2>Model benchmarks</h2>
+            <p>
+              NASA C-MAPSS · Remaining life prediction across four subsets.
+              Lower RMSE is better.
+            </p>
+            <div id="bars"></div>
+            <a
+              class="link"
+              href="https://github.com/yassirHam/orion/blob/main/docs/results_rul.md"
+              >Read the study
+              <svg
+                width="13"
+                height="13"
+                viewBox="0 0 14 14"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="1.5"
+                aria-hidden="true"
+              >
+                <path d="M2 12L12 2M3 2H12V11" /></svg
+            ></a>
+          </section>
+          <footer class="row">
+            Orion / Industrial AI<a href="#top">Back to top ↑</a>
+          </footer>
+        </div>
+      </div>
+    </main>
+  </body>
+</html>

@@ -1,5 +1,29 @@
 # ORION — multimodal, explainable industrial AI (research track)
 
+## Orion inspection workspace
+
+From the repo root with the CPU dependencies installed, run
+
+```sh
+python -m orion.synth_data
+python -m scripts.train
+python -m scripts.console
+```
+
+Open [the local console](http://127.0.0.1:8080/). The server selects the latest
+baseline checkpoint. Use `--run runs/<folder>` to select a trusted run.
+The three chapters score a bundled synthetic scratch. The workspace accepts
+PNG, JPEG and WebP images for local, in-memory classification. The validation
+threshold comes from the run. The orbit graphic illustrates the inspection
+process. The classifier makes one decision per image and does not localize defects.
+The C-MAPSS comparison uses the published study in docs/results_rul.md.
+Use the server on loopback for research only.
+
+Drag the glass sculpture or focus it and use the arrow keys. Scroll through
+the three chapters or choose Open workspace. Sound is opt-in. The local
+Three.js r180 modules and fonts include their licenses. No frontend build
+step or external asset server is required.
+
 | sprint / month | scope (Yassir: Vision / VLM / fusion / time series) | docs |
 |---|---|---|
 | Sprint 1 | reproducible supervised baseline on a synthetic MVTec-layout set | [docs/dataset.md](docs/dataset.md), [docs/failure_analysis.md](docs/failure_analysis.md) |
