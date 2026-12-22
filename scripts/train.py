@@ -220,7 +220,7 @@ def main() -> int:
         w = csv.writer(f)
         w.writerow(["path", "defect_type", "y_true", "y_pred", "score_defective"])
         for s, yt, yp, sc in zip(test_s, y, pred, score, strict=True):
-            w.writerow([s.path, s.defect_type, int(yt), int(yp), f"{sc:.4f}"])
+            w.writerow([s.path, s.defect_type, int(yt), int(yp), float(sc)])
 
     # ---- manifest (O1.5) ----------------------------------------------------
     manifest = {
