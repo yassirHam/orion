@@ -62,14 +62,14 @@ def fig_vision_ablation(m1: dict, out: Path) -> None:
     w = 0.36
 
     # Left: AUPRO@30% comparison
-    axes[0].bar(x - w / 2, cnn_aupro, w, label="WRN-50 (CNN) mean 93.6%", color=C_SLATE)
-    axes[0].bar(x + w / 2, vit_aupro, w, label="DINOv2 ViT-S/14 mean 95.2%", color=C_ACCENT)
-    axes[0].set_ylim(88, 100)
+    axes[0].bar(x - w / 2, cnn_aupro, w, label="WRN-50 (CNN) 93.6%", color=C_SLATE)
+    axes[0].bar(x + w / 2, vit_aupro, w, label="DINOv2 ViT-S/14 95.2%", color=C_ACCENT)
+    axes[0].set_ylim(88, 103.2)
     axes[0].set_xticks(x)
     axes[0].set_xticklabels(labels, rotation=22, ha="right")
     axes[0].set_ylabel("AUPRO@30% (%)")
     axes[0].set_title("Pixel Localization (AUPRO@30%, 3 seeds)")
-    axes[0].legend(frameon=True, fontsize=8.5, loc="lower right")
+    axes[0].legend(frameon=True, fontsize=8.0, loc="upper center", ncol=2)
 
     # Right: Delta AUPRO (ViT - CNN) + Image AUROC annotations
     colors = [C_GREEN if d >= 0 else C_ACCENT for d in delta]
@@ -180,9 +180,9 @@ def fig_calibration_shift(out: Path) -> None:
     axes[1].set_xticklabels(cats, rotation=22, ha="right")
     axes[1].set_ylabel("False Positive Rate on clean test parts (%)")
     axes[1].set_title("Operational FPR Impact (Leather: 65.6% down to 40.6%)")
-    axes[1].set_ylim(0, 76)
+    axes[1].set_ylim(0, 78)
     axes[1].legend(frameon=True, fontsize=8.5, loc="upper left")
-    axes[1].annotate("65.6% -> 40.6%", xy=(6, 42), xytext=(4.3, 60),
+    axes[1].annotate("65.6% -> 40.6%", xy=(6.18, 41.5), xytext=(3.1, 61),
                      arrowprops=dict(arrowstyle="->", color=C_SLATE), fontsize=8.5, fontweight="bold", color=C_SLATE)
 
     fig.tight_layout()
@@ -199,27 +199,27 @@ def fig_vlm_fusion(out: Path) -> None:
 
     x1 = np.arange(len(methods))
     b1 = axes[0].bar(x1, aupro, width=0.58, color=bar_cols)
-    axes[0].set_ylim(65, 97)
+    axes[0].set_ylim(62, 100)
     axes[0].set_xticks(x1)
     axes[0].set_xticklabels(methods, fontsize=8.5)
     axes[0].set_ylabel("Mean AUPRO@30% (%)")
     axes[0].set_title("CLIP Few-Shot Localization Ablation (3 seeds)")
     for b, v in zip(b1, aupro):
-        axes[0].text(b.get_x() + b.get_width() / 2, v + 0.5, f"{v:.1f}%", ha="center", fontsize=8, fontweight="bold")
-    axes[0].annotate("Scale mismatch\n(-5.7 pp)", xy=(2, 84.1), xytext=(1.55, 75),
+        axes[0].text(b.get_x() + b.get_width() / 2, v + 0.6, f"{v:.1f}%", ha="center", fontsize=8, fontweight="bold")
+    axes[0].annotate("Scale mismatch\n(-5.7 pp)", xy=(2, 84.1), xytext=(0.05, 89.5),
                      arrowprops=dict(arrowstyle="->", color="#C53030"), fontsize=8, color="#C53030", fontweight="bold")
 
     x2 = np.arange(len(cats))
     w = 0.36
-    axes[1].bar(x2 - w / 2, pc_auc, w, label="PatchCore (mean 99.4%)", color=C_SLATE)
-    axes[1].bar(x2 + w / 2, vlm_auc, w, label="SmolVLM-256M (mean 66.7%)", color=C_ACCENT)
-    axes[1].axhline(50.0, color="#64748B", linestyle="--", linewidth=1.0, label="Random chance (50%)")
-    axes[1].set_ylim(25, 108)
+    axes[1].bar(x2 - w / 2, pc_auc, w, label="PatchCore (99.4%)", color=C_SLATE)
+    axes[1].bar(x2 + w / 2, vlm_auc, w, label="SmolVLM-256M (66.7%)", color=C_ACCENT)
+    axes[1].axhline(50.0, color="#64748B", linestyle="--", linewidth=1.0, label="Chance (50%)")
+    axes[1].set_ylim(25, 118)
     axes[1].set_xticks(x2)
     axes[1].set_xticklabels(cats, rotation=24, ha="right", fontsize=8.5)
     axes[1].set_ylabel("Image AUROC (%)")
     axes[1].set_title("Detector Reliability: PatchCore vs SmolVLM-256M")
-    axes[1].legend(frameon=True, fontsize=8, loc="lower right")
+    axes[1].legend(frameon=True, fontsize=7.8, loc="upper center", ncol=3)
 
     fig.tight_layout()
     fig.savefig(out, dpi=220)
@@ -235,12 +235,12 @@ def fig_rgbd_fusion(out: Path) -> None:
     axes[0].bar(x - w, rgb, w, label="RGB only", color=C_SLATE)
     axes[0].bar(x, depth, w, label="Depth only", color=C_MUTED)
     axes[0].bar(x + w, late_mean, w, label="Late mean fusion", color=C_ACCENT)
-    axes[0].set_ylim(50, 105)
+    axes[0].set_ylim(50, 114)
     axes[0].set_xticks(x)
     axes[0].set_xticklabels(gears, rotation=16, ha="right")
     axes[0].set_ylabel("Image AUROC (%, 3 seeds)")
     axes[0].set_title("3D-ADAM Leak-Free Instance Split (3-Seed Mean)")
-    axes[0].legend(frameon=True, fontsize=8, loc="lower right")
+    axes[0].legend(frameon=True, fontsize=8.0, loc="upper center", ncol=3)
 
     y = np.arange(len(b_gears))
     xerr_low = [d - lo for d, lo in zip(diffs, ci_lo)]

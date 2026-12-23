@@ -135,10 +135,10 @@ def plot_agents(agent_res: list[dict], out: Path) -> None:
     axes[0].set_yticks(y)
     axes[0].set_yticklabels(names, fontsize=8.5)
     axes[0].invert_yaxis()
-    axes[0].set_xlim(0, 1.15)
+    axes[0].set_xlim(0, 1.24)
     axes[0].set_xlabel("Fused Priority Score [0, 1]")
     axes[0].set_title("Multimodal Planning Agent Priority & Escalation")
-    axes[0].legend(fontsize=7.8, loc="lower right")
+    axes[0].legend(fontsize=7.8, loc="upper center", bbox_to_anchor=(0.5, -0.20), ncol=2, frameon=True)
     for b, r in zip(b1, agent_res):
         tag = f"{r['priority_score']:.2f} ({'ESC' if r['escalated'] else r['urgency_level']})"
         axes[0].text(r["priority_score"] + 0.02, b.get_y() + b.get_height() / 2, tag, va="center", fontsize=7.8, fontweight="bold")
@@ -168,13 +168,13 @@ def plot_rl(rl_sum: dict, out: Path) -> None:
     fig, axes = plt.subplots(1, 2, figsize=(11.2, 4.0), dpi=220)
     x = np.arange(len(policies))
     b1 = axes[0].bar(x, rewards, yerr=r_err, capsize=4, color=cols, width=0.56)
-    axes[0].set_ylim(0, 230)
+    axes[0].set_ylim(0, 240)
     axes[0].set_xticks(x)
     axes[0].set_xticklabels(labels, fontsize=8.3)
     axes[0].set_ylabel("Mean Episode Reward (higher is better)")
     axes[0].set_title("Digital-Twin RL Policies (3 seeds x 50 episodes)")
-    for b, v in zip(b1, rewards):
-        axes[0].text(b.get_x() + b.get_width() / 2, v + 6, f"{v:.1f}", ha="center", fontsize=8.5, fontweight="bold")
+    for b, v, e in zip(b1, rewards, r_err):
+        axes[0].text(b.get_x() + b.get_width() / 2, v + e + 5, f"{v:.1f}", ha="center", fontsize=8.5, fontweight="bold")
 
     b2 = axes[1].bar(x, fails, color=cols, width=0.56)
     axes[1].set_ylim(0, 2.35)
