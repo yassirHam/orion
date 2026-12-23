@@ -199,14 +199,14 @@ def fig_vlm_fusion(out: Path) -> None:
 
     x1 = np.arange(len(methods))
     b1 = axes[0].bar(x1, aupro, width=0.58, color=bar_cols)
-    axes[0].set_ylim(62, 100)
+    axes[0].set_ylim(62, 103)
     axes[0].set_xticks(x1)
     axes[0].set_xticklabels(methods, fontsize=8.5)
     axes[0].set_ylabel("Mean AUPRO@30% (%)")
     axes[0].set_title("CLIP Few-Shot Localization Ablation (3 seeds)")
     for b, v in zip(b1, aupro):
         axes[0].text(b.get_x() + b.get_width() / 2, v + 0.6, f"{v:.1f}%", ha="center", fontsize=8, fontweight="bold")
-    axes[0].annotate("Scale mismatch\n(-5.7 pp)", xy=(2, 84.1), xytext=(0.05, 89.5),
+    axes[0].annotate("Scale mismatch\n(-5.7 pp)", xy=(2, 84.1), xytext=(-0.35, 95.5),
                      arrowprops=dict(arrowstyle="->", color="#C53030"), fontsize=8, color="#C53030", fontweight="bold")
 
     x2 = np.arange(len(cats))
