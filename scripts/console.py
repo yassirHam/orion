@@ -22,6 +22,17 @@ def handler(run):
     model.load_state_dict(torch.load(run / "model.pt", map_location="cpu", weights_only=True))
     model.eval()
     transform = build_transforms(config["dataset"]["image_size"], False)
+    graphrag_cache: dict = {}
+
+    def _get_graphrag():
+        if "pipe" not in graphrag_cache:
+            from orion.graphrag.pipeline import GraphRAGPipeline
+            from orion.kg.builder import build_industrial_kg
+
+            corpus = build_industrial_kg(seed=0, n_incidents_per_fault=30, backend="networkx")
+            graphrag_cache["corpus"] = corpus
+            graphrag_cache["pipe"] = GraphRAGPipeline(corpus.store, corpus.documents, seed=0)
+        return graphrag_cache["pipe"], graphrag_cache["corpus"]
 
     class Console(SimpleHTTPRequestHandler):
         def __init__(self, *args):
@@ -39,11 +50,39 @@ def handler(run):
             if self.path == "/model":
                 self.reply(dict(name=config["model"]["name"], dataset=config["dataset"]["category"],
                                 metrics=metrics, seed=config["train"]["seed"]))
+            elif self.path == "/kg/stats":
+                _, corpus = _get_graphrag()
+                self.reply(corpus.store.stats())
             else:
                 super().do_GET()
 
         @torch.inference_mode()
         def do_POST(self):
+            if self.path == "/diagnose" and self.headers.get("X-Orion") == "diagnose":
+                try:
+                    size = int(self.headers.get("Content-Length", "0"))
+                    if not 0 < size <= 64 * 1024:
+                        return self.send_error(413)
+                    payload = json.loads(self.rfile.read(size).decode("utf-8"))
+                    query = str(payload.get("query", "")).strip()
+                    if not query:
+                        return self.send_error(400)
+                    mode = str(payload.get("mode", "graphrag"))
+                    if mode not in {"dense_rag", "kg_only", "graphrag"}:
+                        return self.send_error(400)
+                    vision_score = payload.get("vision_score")
+                    rul_cycles = payload.get("rul_cycles")
+                except (ValueError, UnicodeDecodeError, TypeError):
+                    return self.send_error(400)
+                pipe, _ = _get_graphrag()
+                rep = pipe.diagnose(
+                    query=query,
+                    mode=mode,
+                    vision_score=float(vision_score) if vision_score is not None else None,
+                    rul_cycles=float(rul_cycles) if rul_cycles is not None else None,
+                )
+                return self.reply(rep.to_dict())
+
             if self.path != "/inspect" or self.headers.get("X-Orion") != "inspect":
                 return self.send_error(404)
             try:

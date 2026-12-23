@@ -1,0 +1,17 @@
+# ORION Month 2 — Graph RAG Ablation: Dense RAG vs KG-only vs Graph RAG + GNN (Jalal)
+experiment: m2_graphrag
+kg:
+  backend: networkx
+  n_incidents_per_fault: 30
+gnn:
+  arch: graphsage
+  hidden_dim: 64
+  emb_dim: 64
+  epochs: 100
+graphrag:
+  modes: [dense_rag, kg_only, graphrag, graphrag_gnn]
+  top_k: 5
+  hops: 2
+seeds: [0, 1, 2]
+output:
+  dir: runs

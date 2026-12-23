@@ -1,0 +1,26 @@
+# ORION Real-Data Benchmark (Jalal): Real NASA C-MAPSS + Real MVTec AD
+experiment: real_data_benchmark_jalal
+cmapss:
+  root: data/cmapss
+  subsets: [FD001, FD002, FD003, FD004]
+  window: 30
+  knn_k: 6
+  backend: networkx          # override with --backend neo4j
+  models: [mlp, gcn, graphsage, rgcn, gat]
+  epochs: 120
+  patience: 25
+  hidden_dim: 64
+  emb_dim: 64
+  lr: 0.005
+mvtec:
+  root: data/mvtec_ad
+  categories: [bottle, screw]
+  image_size: 80
+  epochs: 12
+  batch_size: 32
+  lr: 0.001
+  emb_dim: 64
+  supcon_weight: 0.5
+seeds: [0, 1, 2]
+output:
+  dir: runs

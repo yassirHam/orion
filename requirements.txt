@@ -13,3 +13,9 @@ transformers>=4.56     # DINOv2, CLIP, SmolVLM
 huggingface_hub>=0.34  # pinned dataset / model downloads
 tifffile>=2024.1       # 3D-ADAM depth maps
 imagecodecs>=2024.1    # LZW-compressed TIFFs
+# Jalal — Knowledge Graph, GNN (PyTorch Geometric), Graph RAG & Retrieval Fusion
+torch-geometric>=2.5   # GCN, GraphSAGE, GAT
+neo4j>=5.20            # Neo4j Bolt/Cypher driver
+networkx>=3.2          # In-memory KG backend & PPR
+rank-bm25>=0.2.2       # Lexical sparse BM25 retriever
+pytest>=8.0

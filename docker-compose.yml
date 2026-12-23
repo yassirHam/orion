@@ -1,0 +1,25 @@
+# Local Neo4j 5 Community service for ORION Knowledge Graph (Jalal — Month 1/2)
+# Start with:  docker compose up -d neo4j
+# Browser UI:  http://localhost:7474  (neo4j / orion_dev_pass)
+# Bolt URI:    bolt://localhost:7687
+services:
+  neo4j:
+    image: neo4j:5.26-community
+    container_name: orion-neo4j
+    ports:
+      - "7474:7474"
+      - "7687:7687"
+    environment:
+      NEO4J_AUTH: neo4j/orion_dev_pass
+      NEO4J_server_memory_heap_initial__size: 512m
+      NEO4J_server_memory_heap_max__size: 1G
+    volumes:
+      - orion_neo4j_data:/data
+    healthcheck:
+      test: ["CMD-SHELL", "cypher-shell -u neo4j -p orion_dev_pass 'RETURN 1' || exit 1"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+
+volumes:
+  orion_neo4j_data:

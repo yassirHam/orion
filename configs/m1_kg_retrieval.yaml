@@ -1,0 +1,15 @@
+# ORION Month 1 — Industrial Knowledge Graph (Neo4j / NetworkX) + Retrieval (Jalal)
+experiment: m1_kg_retrieval
+kg:
+  backend: networkx          # "networkx" (default) or "neo4j"
+  neo4j_uri: bolt://localhost:7687
+  neo4j_user: neo4j
+  neo4j_password: orion_dev_pass
+  n_incidents_per_fault: 30
+retrieval:
+  dense_dim: 64
+  ppr_alpha: 0.80
+  top_k: [1, 3, 5, 10]
+seeds: [0, 1, 2]
+output:
+  dir: runs

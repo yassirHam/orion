@@ -1,0 +1,18 @@
+# ORION Month 3 — Retrieval Fusion & Paired Bootstrap Ablation (Jalal)
+experiment: m3_retrieval_fusion
+kg:
+  backend: networkx
+  n_incidents_per_fault: 30
+gnn:
+  arch: graphsage
+  hidden_dim: 64
+  emb_dim: 64
+  epochs: 100
+fusion:
+  val_fraction: 0.40          # stratified validation queries for calibration & weight tuning
+  rrf_k: 60
+  grid_step: 0.2
+  bootstrap: 1000
+seeds: [0, 1, 2]
+output:
+  dir: runs

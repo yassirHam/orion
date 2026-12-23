@@ -30,6 +30,14 @@ step or external asset server is required.
 | Month 1 | vision pipeline on **real MVTec AD** (7 categories): PatchCore with CNN vs ViT backbones, localisation, calibrated operating point, failure analysis | [docs/month1_vision.md](docs/month1_vision.md) |
 | Month 2 | CLIP zero/few-shot + vision-language fusion; generative VLM (VQA) + grounded reports; RGB+depth fusion on 3D-ADAM (RQ1); RUL time-series encoders on NASA C-MAPSS | [docs/month2_vlm.md](docs/month2_vlm.md), [docs/month2_fusion.md](docs/month2_fusion.md), [docs/month2_timeseries.md](docs/month2_timeseries.md) |
 
+| sprint / month | scope (Jalal: Knowledge Graph / PyG GNN / Graph RAG / Retrieval Fusion / Rotations) | docs |
+|---|---|---|
+| Month 1 | Industrial Knowledge Graph (Neo4j Cypher + NetworkX dual backend, `docker-compose.yml`) + BM25 / Dense / KG-PPR retrieval benchmark | [docs/month1_kg_retrieval.md](docs/month1_kg_retrieval.md) |
+| Month 2 | PyTorch Geometric GNN (`GCN`, `GraphSAGE`, `GAT` vs `MLP` baseline, leak-free splits + telemetry-only ablation) & grounded Graph RAG | [docs/month2_gnn_graphrag.md](docs/month2_gnn_graphrag.md) |
+| Month 3 | Retrieval Fusion (`naive_avg`, `RRF`, validation-calibrated `z_mean` / `z_weighted`) with paired bootstrap 95% CIs | [docs/month3_retrieval_fusion.md](docs/month3_retrieval_fusion.md) |
+| Month 4 | Cross-axis rotations: supervised-contrastive vision encoder & digital-twin predictive maintenance RL (`TabularQ`, `DQN` vs baselines) | [docs/month4_rotations_jalal.md](docs/month4_rotations_jalal.md) |
+| Real Data | Real NASA C-MAPSS (`FD001`–`FD004`, 707 test engines -> live Neo4j + PyG GNN) & real MVTec AD (`bottle`, `screw`) | [docs/real_data_benchmark_jalal.md](docs/real_data_benchmark_jalal.md) |
+
 ## Layout
 
 ```
@@ -41,11 +49,19 @@ orion/
 │   │                PatchCore (greedy coreset, re-weighting), metrics (AUROC, AUPRO, F1-max, regions), viz
 │   ├── vlm/         CLIP zero/few-shot + calibrated fusion; SmolVLM yes/no scoring + grounded reports
 │   ├── fusion/      3D-ADAM loader (instance-level split), depth->normals, late/early fusion, paired bootstrap
-│   └── timeseries/  C-MAPSS pipeline (regime normalisation, unit split), LSTM / TCN / Transformer encoders
+│   ├── timeseries/  C-MAPSS pipeline (regime normalisation, unit split), LSTM / TCN / Transformer encoders
+│   ├── kg/          Industrial KG ontology, Neo4j Bolt/Cypher + NetworkX dual store, seeded corpus builder
+│   ├── retrieval/   BM25 / Dense / KG-PPR / GNN retrievers, IR metrics, RRF & calibrated score fusion
+│   ├── gnn/         Leak-free PyTorch Geometric dataset, MLP / GCN / GraphSAGE / GAT models, training loops
+│   ├── graphrag/    Grounded Graph RAG pipeline with causal KG paths & ablation harness
+│   └── rotations/   Jalal's Month-4 rotations: SupCon vision encoder & digital-twin RL maintenance policies
 ├── scripts/         download_* (pinned + verified), run_anomaly, run_clip, run_vqa, run_fusion,
-│                    run_rul, tune_rul, report_m1, fetch_models, train (Sprint 1)
+│                    run_rul, tune_rul, report_m1, fetch_models, train (Sprint 1),
+│                    run_kg_retrieval, run_gnn, run_graphrag, run_retrieval_fusion,
+│                    run_rotations_jalal, report_jalal, diagnose
 ├── configs/         one YAML per experiment
-├── tests/           36 unit tests (synthetic data only, no downloads)
+├── docker-compose.yml  local Neo4j 5 Community service for live KG runs
+├── tests/           58 unit tests (synthetic / in-memory + live Neo4j parity + real C-MAPSS leakage check)
 └── docs/
 ```
 
@@ -77,6 +93,15 @@ python -m scripts.run_vqa    --config configs/m2_vqa.yaml
 python -m scripts.run_fusion --config configs/m2_fusion_adam3d.yaml
 python -m scripts.tune_rul   --config configs/m2_rul_cmapss.yaml   # validation engines only
 python -m scripts.run_rul    --config configs/m2_rul_cmapss.yaml
+# Jalal — Knowledge Graph, PyG GNN, Graph RAG, Retrieval Fusion & Rotations
+python -m scripts.run_kg_retrieval     --config configs/m1_kg_retrieval.yaml
+python -m scripts.run_gnn              --config configs/m2_gnn.yaml
+python -m scripts.run_gnn              --config configs/m2_gnn.yaml --mask-incident-text
+python -m scripts.run_graphrag         --config configs/m2_graphrag.yaml
+python -m scripts.run_retrieval_fusion --config configs/m3_retrieval_fusion.yaml
+python -m scripts.run_rotations_jalal  --config configs/m4_rotations_jalal.yaml
+python -m scripts.report_jalal         --out docs/results_jalal.md
+python -m scripts.diagnose             --query "T30 HPC Outlet Temperature rise on turbofan" --rul 32 --vision-score 0.91
 ```
 
 Each run writes `runs/<timestamp>_<experiment>_<confighash>/` with the
@@ -93,6 +118,12 @@ per-category/per-seed metrics, `summary.json` and `summary.md`.
 | SmolVLM-256M as detector | AUROC 0.67 vs PatchCore 0.99 on the same images -> used only to describe |
 | RGB + depth late fusion (3D-ADAM, leak-free split) | 92.5 vs RGB 93.2: no general gain; significant only on rackgear (+5.9, CI > 0) |
 | C-MAPSS RUL, 4 subsets, test RMSE (cycles) | TCN 14.3, LSTM 14.4, Transformer 16.4, ridge 16.8 (mean over FD001-FD004, 3 seeds); 5.7-9.7 for engines with RUL <= 50 |
+| Industrial KG + Retrieval (Jalal, M1) | 224 nodes / 1,338 edges (Neo4j 5.26 + NetworkX parity); BM25 MRR 96.5, Dense nDCG@5 93.3, KG-PPR MAP **95.1** (4 regimes, 3 seeds) |
+| PyG GNN telemetry-only ablation (Jalal, M2) | MLP 13.0% Acc / 53.9% LP AUROC / 1.75 entropy vs **GraphSAGE & GAT 100.0% Acc / 100.0% LP AUROC**, **R-GCN 0.350 lowest entropy** (live Neo4j, 3 seeds) |
+| Grounded Graph RAG (Jalal, M2) | `graphrag_gnn` matches Dense RAG accuracy (**93.2%**) while boosting causal path coverage **97.7–97.8%** vs 94.4% (+3.4 pp), **100.0%** faithfulness |
+| Retrieval Fusion (Jalal, M3) | Residual `gnn` retriever leads (**97.1% MAP / 95.8% nDCG@5**); `calibrated_z_mean` (**96.7% MAP**) & `RRF` (**95.4% nDCG@5**) beat uncalibrated `naive_avg` (95.0% MAP) |
+| Jalal Rotations (M4) | SupCon Vision Encoder **99.9%** Test AUROC; Digital-Twin **Double-DQN** reaches **199 ± 1.2** reward (**0.013 failures/ep** vs 2.00 reactive; matches 200 heuristic) |
+| Real NASA C-MAPSS (FD001–FD004) + MVTec AD (Jalal) | Residual PyG GNNs beat MLP on all 4 NASA subsets (**85.7–86.0%** Acc, **92.8–95.7%** NC AUROC) & hit **93.4–95.2%** Engine→SOP LP AUROC vs MLP 50.0% (+43–45 pp); real MVTec AD Vision Encoder **94.3%** mean Test AUROC (`bottle` 91.2, `screw` 97.5) |
 
 ## Month 4 evaluation and Sentinel integration
 

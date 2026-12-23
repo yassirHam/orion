@@ -1,0 +1,22 @@
+# ORION Month 2 — PyTorch Geometric GNN on Industrial KG (Jalal)
+experiment: m2_gnn_pyg
+kg:
+  backend: networkx
+  n_incidents_per_fault: 30
+dataset:
+  train_ratio: 0.60
+  val_ratio: 0.20
+  text_dim: 24
+models: [mlp, gcn, graphsage, rgcn, gat]
+train:
+  hidden_dim: 64
+  emb_dim: 64
+  dropout: 0.2
+  lr: 0.01
+  weight_decay: 0.0005
+  epochs: 120
+  patience: 25
+  lp_weight: 0.5
+seeds: [0, 1, 2]
+output:
+  dir: runs

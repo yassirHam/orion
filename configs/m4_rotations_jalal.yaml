@@ -1,0 +1,18 @@
+# ORION Month 4 — Jalal's Rotations: Vision Encoder + Digital-Twin RL Policy
+experiment: m4_rotations_jalal
+vision:
+  data_root: data
+  category: synthetic_widget
+  image_size: 64
+  epochs: 10
+  batch_size: 32
+  lr: 0.001
+  emb_dim: 64
+  supcon_weight: 0.5
+rl:
+  tabular_episodes: 250
+  dqn_episodes: 180
+  eval_episodes: 50
+seeds: [0, 1, 2]
+output:
+  dir: runs
