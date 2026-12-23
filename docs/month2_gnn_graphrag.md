@@ -61,12 +61,12 @@ Run `20261223-050456_m2_gnn_pyg_struct_only_5bd72309bcf9` (3 seeds, mean ± std,
 ![GNN Ablation](jalal_gnn_ablation.png)
 
 **Key takeaway**: without text shortcuts, the feature-only MLP collapses to near
-random chance (11.1% accuracy, 57.9% LP AUROC, and 1.74 MC-Dropout entropy—near
+random chance (13.0% accuracy, 53.9% LP AUROC, and 1.750 MC-Dropout entropy—near
 the 6-class maximum $\ln 6 = 1.79$), while all four PyG architectures recover
-**100.0% fault-diagnosis accuracy**. **R-GCN (`RGCNConv`)** leads both **link
-prediction (100.0 ± 0.0% AUROC/AP)** and **calibration confidence (0.307 lowest
-epistemic entropy)** because it explicitly models the 9 typed industrial KG
-relations.
+**100.0% fault-diagnosis accuracy**. **GraphSAGE** and **GAT** reach
+**100.0 ± 0.0% LP AUROC/AP**, while **R-GCN (`RGCNConv`)** reaches
+**99.9 ± 0.1% LP AUROC/AP** with the **lowest epistemic uncertainty (0.350 MC
+entropy)** because it explicitly models the 9 typed industrial KG relations.
 
 ---
 
@@ -97,7 +97,7 @@ anomaly score, C-MAPSS RUL, and GNN uncertainty escalation.
 ### Findings
 
 1. **Explainability & causal coverage gain**: Graph RAG increases causal
-   ontology path coverage from **95.8% (`dense_rag`) to 97.9% (`graphrag`)** and
+   ontology path coverage from **94.4% (`dense_rag`) to 97.8% (`graphrag`)** and
    attaches auditable multi-hop KG paths to every diagnostic report (`diagnostic_reports.json`),
    whereas `dense_rag` returns flat text snippets with zero causal graph trace.
 2. **100% citation faithfulness**: every generated report cites only retrieved

@@ -2,7 +2,6 @@
 from __future__ import annotations
 
 import argparse
-from pathlib import Path
 
 from orion.experiment import aggregate, base_manifest, create_run_dir, load_config, markdown_table, write_json
 from orion.kg.builder import build_industrial_kg

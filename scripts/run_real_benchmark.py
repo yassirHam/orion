@@ -210,7 +210,7 @@ def main() -> int:
     if mvtec_summary:
         _plot_real_results(gnn_summary_by_subset, mvtec_summary, Path("docs/jalal_real_data.png"))
 
-    lines = [f"# Real-Data Benchmark — NASA C-MAPSS & MVTec AD\n"]
+    lines = ["# Real-Data Benchmark — NASA C-MAPSS & MVTec AD\n"]
     for sub, sm in gnn_summary_by_subset.items():
         lines.append(f"## NASA C-MAPSS {sub} (Real Official Test Engines, 3 seeds)\n")
         lines.append(

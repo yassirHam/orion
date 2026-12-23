@@ -12,7 +12,7 @@ import random
 from typing import Any
 
 from .schema import EntityNode, RelationEdge
-from .store import GraphStore, InMemoryGraphStore
+from .store import GraphStore
 
 
 @dataclass

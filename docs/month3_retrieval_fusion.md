@@ -56,14 +56,14 @@ noisy field tickets):
 ## Honest Answer & Takeaways
 
 1. **Calibration prevents scale-mismatch degradation**: `naive_avg` drops
-   -1.17 pp nDCG@5 below `dense` (and -1.3 pp MAP below `calibrated_z_mean`)
+   -1.17 pp nDCG@5 below `dense` (and -1.7 pp MAP below `calibrated_z_mean`)
    because BM25 raw scores live on an unbounded `[0, ~25]` scale and drown out
    cosine/PPR scores in `[0, 1]`. Both `rrf` and `calibrated_z_mean` eliminate
    that drop immediately (mirroring Yassir's Month 2 CLIP calibration finding).
 2. **Fusion does not beat the best single retriever in nDCG@5 on this small
    benchmark, and that negative-leaning result is kept honestly**: on 29 held-out
-   test queries per seed, `rrf` (95.9% nDCG@5, 96.7% MAP) and `calibrated_z_mean`
-   (95.8% nDCG@5, 96.9% MAP) tie `dense` on seed 0 and improve **MAP (+0.3–0.5 pp)**
+   test queries per seed, `rrf` (95.4% nDCG@5, 96.4% MAP) and `calibrated_z_mean`
+   (95.3% nDCG@5, 96.7% MAP) tie `dense` on seed 0 and improve **MAP (+0.5–0.8 pp)**
    over `dense` across seeds, while reducing worst-case variance across query
    regimes.
 3. **Why `calibrated_z_weighted` underperformed `z_mean` / `rrf`**: with only

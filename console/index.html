@@ -3,10 +3,11 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <link rel="icon" href="data:," />
+    <link rel="icon" href="aperture.svg" />
     <title>Orion · Inspection</title>
     <link rel="stylesheet" href="style.css" />
     <script type="module" src="scene.js"></script>
+    <script defer src="research-data.js"></script>
     <script defer src="app.js"></script>
   </head>
   <body id="top" class="orion">
@@ -15,32 +16,16 @@
         <div class="pin">
           <header>
             <div class="wrap">
-              <a href="#top" class="brand"
-                ><svg
-                  width="34"
-                  height="34"
-                  viewBox="0 0 36 36"
-                  fill="none"
-                  stroke="currentColor"
-                  stroke-width="2.5"
-                >
-                  <circle cx="18" cy="18" r="5" fill="currentColor" />
-                  <ellipse
-                    cx="18"
-                    cy="18"
-                    rx="17"
-                    ry="8"
-                    transform="rotate(-40 18 18)"
-                  />
-                  <circle cx="18" cy="18" r="14" /></svg
-                >Orion</a
+              <a href="#top" class="brand">
+                <img src="aperture.svg" alt="" />Orion</a
               >
               <nav>
-                <a href="#story">How it works</a><a href="#lab">Inspection</a
-                ><a href="#details">Benchmarks</a>
+                <a href="#lab">Inspect</a
+                ><a href="#compare">Compare</a><a href="#explain">Report</a
+                ><a href="#details">Engine life</a><a href="#planner">Planner</a>
               </nav>
               <a class="repo" href="#workspace"
-                >Open workspace &nbsp;
+                >Vision lab &nbsp;
                 <svg
                   width="13"
                   height="13"
@@ -54,60 +39,72 @@
               ></a>
             </div>
           </header>
-          <h1>ORION</h1>
-          <canvas id="world" aria-hidden="true"></canvas>
-          <div id="front">
-            <div class="tagline">
-              Machine vision for<br />surface inspection.
+
+          <canvas
+            id="world"
+            tabindex="0"
+            aria-label="Inspection lens. Drag or use arrow keys to rotate."
+          ></canvas>
+          <div class="intro">
+            <h1>Orion</h1>
+            <p>Automated surface inspection</p>
+            <a class="start" href="#story"
+              >Try inspection <span>&darr;</span></a
+            >
+          </div>
+          <div class="tools">
+            <label class="aperture"
+              >Iris
+              <input
+                type="range"
+                aria-label="Lens opening"
+                min="40"
+                max="118"
+                value="89"
+            /></label>
+            <div
+              class="samples"
+              role="group"
+              aria-label="Compare synthetic samples"
+            >
+              <button data-sample="good" aria-pressed="false">Clean</button>
+              <button data-sample="scratch" aria-pressed="true">
+                Scratched
+              </button>
             </div>
-            <button id="reset">
-              <canvas width="164" height="164" aria-hidden="true"></canvas>↺
-              Reset view
+            <button id="reset" title="Reset rotation">
+              &#8634; Reset view
             </button>
-            <div class="controls">
-              <button id="sound">Sound off</button
-              ><a href="#story">Scroll to explore ↓</a
-              ><label
-                >Glass
-                <input
-                  aria-label="Glass intensity"
-                  type="range"
-                  value="80"
-                  min="0"
-                  max="100"
-                /><output>0.80</output></label
-              >
-            </div>
+            <button id="sound">Sound off</button>
+          </div>
+          <div class="steps">
+            <a href="#top">Overview</a
+            ><a href="#story">Sample</a
+            ><a href="#score-step">Score</a
+            ><a href="#action">Decision</a>
           </div>
           <div class="deck">
             <article>
-              <small>Surface sample</small>
-              <div class="plot"></div>
-              <h3>Synthetic widget</h3>
-              <p>
-                A scratch crosses this sample. Would the classifier flag it for
-                review?
-              </p>
+              <small>Synthetic sample</small>
+              <div class="plot">
+                <img src="scratch.png" alt="Synthetic widget with a scratch" />
+              </div>
+              <h3>Scratched</h3>
+              <p></p>
             </article>
             <article>
               <small>Defect score</small>
               <div class="plot"></div>
               <h3>Scoring…</h3>
-              <p>
-                The CNN compares its defect score with the threshold selected on
-                validation images.
-              </p>
+              <p></p>
             </article>
             <article>
-              <small>Inspection decision</small>
+              <small>Decision</small>
               <div class="plot"></div>
               <h3>Waiting…</h3>
               <p></p>
             </article>
-            <div class="steps">
-              <a href="#story">01</a><a href="#score-step">02</a
-              ><a href="#action">03</a>
-            </div>
+            <a class="next" href="#score-step">Next &darr;</a>
           </div>
         </div>
         <div class="marker" id="story"></div>
@@ -118,19 +115,11 @@
         <div class="wrap">
           <div class="row heading">
             <h2>Vision lab</h2>
-            <a href="https://github.com/yassirHam/orion"
-              >GitHub
-              <svg
-                width="13"
-                height="13"
-                viewBox="0 0 14 14"
-                fill="none"
-                stroke="currentColor"
-                stroke-width="1.5"
-                aria-hidden="true"
-              >
-                <path d="M2 12L12 2M3 2H12V11" /></svg
-            ></a>
+            <div class="provenance-pills">
+              <button type="button" id="orion-export-btn" class="repo">Export JSON</button>
+              <a href="https://github.com/yassirHam/orion" class="repo">GitHub ↗</a>
+            </div>
+
           </div>
           <small class="badge" id="status" role="status">Connecting…</small>
           <div class="metrics">
@@ -140,47 +129,209 @@
             <div><small>Test images</small><strong>—</strong></div>
           </div>
           <section id="lab">
-            <h2>Image inspection</h2>
-            <div class="split">
-              <div>
+            <div class="lab-grid">
+              <div class="panel">
+                <div class="panel-top">
+                  <span class="panel-title">PatchCore heatmap</span>
+                  <span class="pill live" id="pc-evidence-pill">Saved result</span>
+                </div>
+                <div class="chip-row" id="pc-samples" role="tablist" aria-label="PatchCore test samples"></div>
+                <div class="heatmap-stage">
+                  <canvas id="patchcore-canvas" width="520" height="320" aria-label="Genuine PatchCore anomaly heatmap"></canvas>
+                  <div class="stage-legend">
+                    <span id="stage-meta">Loading heatmap…</span>
+                    <span class="scale">0.0 <i></i> 1.0</span>
+                  </div>
+                </div>
+                <div class="control-strip">
+                  <label>
+                    <span>Opacity <b id="opacity-val">75%</b></span>
+                    <input type="range" id="heatmap-opacity" min="0" max="100" value="75" />
+                  </label>
+                  <label>
+                    <span>Threshold <b id="thresh-val">0.25</b></span>
+                    <input type="range" id="heatmap-thresh" min="5" max="95" value="25" />
+                  </label>
+                  <div class="seg" id="view-modes" role="group" aria-label="Visualization mode">
+                    <button type="button" data-mode="overlay" aria-pressed="true">Overlay</button>
+                    <button type="button" data-mode="heatmap" aria-pressed="false">Heatmap</button>
+                    <button type="button" data-mode="regions" aria-pressed="false">Regions</button>
+                  </div>
+                </div>
+                <details><summary>Technical details</summary>
+                  <p id="map-info"></p>
+                  </details>
+
+              </div>
+
+              <div class="panel">
+                <div class="panel-top">
+                  <span class="panel-title">Inspect an image</span>
+                  <span class="pill live">Local CNN</span>
+                </div>
                 <label id="drop"
                   ><input
                     type="file"
                     accept="image/png,image/jpeg,image/webp"
                   /><img hidden alt="Selected part" /><span
-                    >↑ &nbsp; Drop an image or browse</span
+                    >Upload image</span
                   ></label
                 >
                 <div class="actions">
-                  <button id="good">Good sample</button
-                  ><button id="scratch">Scratch sample</button>
+                  <button id="good">Clean</button
+                  ><button id="scratch">Scratched</button>
+                </div>
+                <div class="result" aria-live="polite">
+                  <small id="model">Connecting…</small>
+                  <h3 id="decision"></h3>
+                  <p id="message">PNG, JPEG, WebP · 8 MB max</p>
+                  <div class="track">
+                    <div id="score"></div>
+                    <i></i>
+                  </div>
+                  <small id="threshold"></small>
+                  <p>
+                    Synthetic test data only
+                  </p>
                 </div>
               </div>
-              <div class="result" aria-live="polite">
-                <small id="model">Connecting…</small>
-                <h3 id="decision">Awaiting image</h3>
-                <p id="message">
-                  Choose a synthetic sample or upload a PNG, JPEG or WebP up to
-                  8 MB. Processing stays on this machine.
-                </p>
-                <div class="track">
-                  <div id="score"></div>
-                  <i></i>
+            </div>
+
+            <details>
+              <summary>Failure cases</summary>
+              <div class="failure-cards" id="failure-cards"></div>
+            </details>
+          </section>
+
+          <section id="compare">
+            <div class="section-head">
+              <div>
+                <h2>Model comparison</h2>
+              </div>
+              <span class="pill recorded">PatchCore · MVTec AD</span>
+            </div>
+
+            <div class="chip-row" id="mvtec-cats" role="tablist" aria-label="MVTec AD categories"></div>
+            <div class="compare-grid">
+              <div class="panel">
+                <div class="panel-top">
+                  <span class="panel-title">WideResNet-50</span>
                 </div>
-                <small id="threshold"></small>
-                <p>
-                  Research baseline only. Scores on unrelated images are
-                  unreliable.
-                </p>
+                <div class="stat-row" id="cmp-cnn-stats"></div>
+              </div>
+              <div class="panel accent-border">
+                <div class="panel-top">
+                  <span class="panel-title">DINOv2</span>
+                </div>
+                <div class="stat-row" id="cmp-vit-stats"></div>
+              </div>
+            </div>
+
+            <details>
+              <summary>Calibration</summary>
+              <div class="calib-bar">
+                  <div class="calib-rules" id="calib-rules">
+                    <button type="button" data-rule="q99_val" aria-pressed="true">99th percentile</button>
+                    <button type="button" data-rule="max_val" aria-pressed="false">Maximum</button>
+                    <button type="button" data-rule="mean3sd_val" aria-pressed="false">Mean + 3 SD</button>
+                  </div>
+                  <div class="calib-readout" id="calib-readout"></div>
+              </div>
+            </details>
+            <details>
+              <summary>All categories</summary>
+              <div class="table-wrap">
+              <table class="data-table" id="cmp-table">
+                <thead>
+                  <tr>
+                    <th>Category</th>
+                    <th>CNN Img</th>
+                    <th>ViT Img</th>
+                    <th>CNN AUPRO</th>
+                    <th>ViT AUPRO</th>
+                    <th>Δ AUPRO</th>
+                    <th>Latency (CNN / ViT)</th>
+                  </tr>
+                </thead>
+                <tbody></tbody>
+              </table>
+            </div>
+
+            </details>
+            <details>
+              <summary>RGB and depth</summary>
+              <div class="fusion-box">
+              <div class="panel-top">
+                <span class="panel-title">RGB and depth · 3D-ADAM</span>
+                <span class="pill recorded">95% paired bootstrap CI</span>
+              </div>
+              <p class="subcopy">
+                Only rack gears showed a statistically significant gain from depth (+5.9 percentage points).
+              </p>
+              <div class="fusion-grid" id="fusion-grid"></div>
+              </div>
+            </details>
+          </section>
+
+          <section id="explain">
+            <div class="section-head">
+              <div>
+                <h2>Inspection report</h2>
+              </div>
+            </div>
+
+            <div class="lab-grid">
+              <div class="panel" id="vqa-report-panel">
+
+                <div class="dossier-grid">
+                  <div>
+                    <small class="eyebrow">PatchCore · Synthetic sample</small>
+                    <h3 id="vqa-verdict">Loading sample…</h3>
+                    <p id="vqa-sample-note"></p>
+                  </div>
+                  <details class="vlm-quote"><summary>VLM example · Separate study</summary>
+                    <span class="pill recorded" id="vqa-cat-badge">Bottle</span>
+                    <small class="eyebrow" id="vqa-recorded-label">Separate MVTec AD example</small>
+
+                    <blockquote id="vqa-quote"></blockquote>
+                    <details><summary>Model metrics</summary><p id="vqa-metrics"></p></details>
+                    <div id="vqa-warning" class="warn-box" hidden></div>
+                  </details>
+                </div>
+                <details><summary>Method</summary><p>On 140 images, PatchCore scored 0.994 AUROC and SmolVLM scored 0.667. SmolVLM only describes defects.</p></details>
+              </div>
+
+              <div class="panel">
+                <div class="panel-top">
+                  <span class="panel-title">CLIP</span>
+                  <span class="pill recorded" id="clip-category">AUPRO</span>
+                </div>
+                <div id="clip-bars" class="mini-bars"></div>
               </div>
             </div>
           </section>
+
           <section id="details">
-            <h2>Model benchmarks</h2>
-            <p>
-              NASA C-MAPSS · Remaining life prediction across four subsets.
-              Lower RMSE is better.
-            </p>
+            <div class="section-head">
+              <div>
+                <h2>Engine life</h2>
+              </div>
+            </div>
+
+            <div class="panel rul-panel">
+              <div class="panel-top">
+                <div class="chip-row" id="rul-subsets"></div>
+              </div>
+              <details><summary>Dataset</summary><div class="rul-meta" id="rul-meta"></div></details>
+              <div class="rul-layout">
+                <div>
+                  <img src="evidence/rul_predictions.png" alt="Recorded TCN vs True RUL predictions across FD001–FD004" class="rul-real-plot" />
+                </div>
+                <div class="rul-telemetry" id="rul-telemetry"></div>
+              </div>
+            </div>
+
+            <p class="subcopy">Mean RMSE · All subsets · Cycles</p>
             <div id="bars"></div>
             <a
               class="link"
@@ -197,6 +348,62 @@
               >
                 <path d="M2 12L12 2M3 2H12V11" /></svg
             ></a>
+          </section>
+
+          <section id="planner">
+            <div class="section-head">
+              <div>
+                <h2>Maintenance planner</h2>
+              </div>
+              <span class="pill live">Live · POST /plan</span>
+            </div>
+
+            <div class="chip-row" id="plan-presets" aria-label="Benchmark scenarios"></div>
+
+            <div class="lab-grid">
+              <div class="panel">
+                <div class="panel-top">
+                  <span class="panel-title">Scenario inputs</span>
+                  <span class="pill recorded">Editable telemetry</span>
+                </div>
+                <form id="plan-form" class="plan-form">
+                  <label>Query / Symptom
+                    <input id="plan-query" type="text" value="T30 HPC blade scratch" required />
+                  </label>
+                  <div class="plan-row">
+                    <label>Visual anomaly score (0–1)
+                      <input id="plan-vis" type="number" step="0.01" min="0" max="1" value="0.78" placeholder="blank = missing" />
+                    </label>
+                    <label>Remaining useful life (cycles)
+                      <input id="plan-rul" type="number" step="1" min="0" value="41" placeholder="blank = missing" />
+                    </label>
+                    <label>Uncertainty entropy
+                      <input id="plan-ent" type="number" step="0.01" min="0" value="0.31" placeholder="blank = none" />
+                    </label>
+                  </div>
+                  <div class="actions">
+                    <button type="submit" id="plan-run">Run /plan</button>
+                  </div>
+                </form>
+              </div>
+
+              <div class="panel" id="plan-output" aria-live="polite">
+                <div class="panel-top">
+                  <span class="panel-title">Decision summary</span>
+                  <span class="pill" id="plan-urgency-pill">Ready</span>
+                </div>
+                <div class="stat-row" id="plan-stats"></div>
+                <p class="subcopy" id="plan-rationale">Select a preset or submit custom telemetry to invoke the state-graph planning agent.</p>
+                <details open>
+                  <summary>Component risks, weights &amp; SOPs</summary>
+                  <div id="plan-evidence"></div>
+                </details>
+                <details>
+                  <summary>Tool execution trace</summary>
+                  <div id="plan-trace"></div>
+                </details>
+              </div>
+            </div>
           </section>
           <footer class="row">
             Orion / Industrial AI<a href="#top">Back to top ↑</a>

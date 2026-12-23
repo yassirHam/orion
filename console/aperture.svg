@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="-24 -24 48 48">
+  <defs>
+    <mask id="iris" maskUnits="userSpaceOnUse" x="-24" y="-24" width="48" height="48">
+      <circle r="22" fill="white"/>
+      <path d="M-4-7H4L8 0 4 7H-4L-8 0Z"/>
+      <path d="M4-7H23M8 0L17.5 16.45M4 7L-5.5 23.45M-4 7H-23M-8 0L-17.5-16.45M-4-7L5.5-23.45"
+            stroke="black" stroke-width="2.4" stroke-linecap="round"/>
+    </mask>
+  </defs>
+  <circle r="22" fill="#c73a0a" mask="url(#iris)"/>
+</svg>

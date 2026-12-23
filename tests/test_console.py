@@ -51,6 +51,21 @@ def test_inspection(tmp_path):
 
             client.request("POST", "/diagnose", b'{"query": ""}', diag_headers)
             assert client.getresponse().status == 400
+            client.request("POST", "/diagnose", b"[]", diag_headers)
+            assert client.getresponse().status == 400
+            client.request("POST", "/diagnose", b'{"query": "hpc", "vision_score": "bad"}', diag_headers)
+            assert client.getresponse().status == 400
+            client.request("POST", "/diagnose", b'{"query": "hpc", "vision_score": "NaN"}', diag_headers)
+            assert client.getresponse().status == 400
+
+            plan_headers = {"X-Orion": "plan", "Content-Type": "application/json"}
+            client.request("POST", "/plan", body, plan_headers)
+            plan = json.loads(client.getresponse().read())
+            assert plan["urgency_level"] == "CRITICAL"
+            assert plan["escalated_to_human"] is True
+            assert len(plan["trace"]) >= 3
+            client.request("POST", "/plan", b"[]", plan_headers)
+            assert client.getresponse().status == 400
             client.close()
         finally:
             server.shutdown()

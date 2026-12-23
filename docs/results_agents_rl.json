@@ -1,0 +1,107 @@
+{
+  "agent_scenarios": [
+    {
+      "scenario": "Nominal operation",
+      "priority_score": 0.1529,
+      "urgency_level": "LOW",
+      "recommended_action": "continue",
+      "escalated": false,
+      "procedures_found": 2,
+      "causal_paths": 4,
+      "tool_calls": 3,
+      "latency_ms": 117.43
+    },
+    {
+      "scenario": "Early wear watch",
+      "priority_score": 0.4568,
+      "urgency_level": "MEDIUM",
+      "recommended_action": "inspect",
+      "escalated": false,
+      "procedures_found": 3,
+      "causal_paths": 6,
+      "tool_calls": 5,
+      "latency_ms": 75.18
+    },
+    {
+      "scenario": "High uncertainty",
+      "priority_score": 0.4758,
+      "urgency_level": "MEDIUM",
+      "recommended_action": "inspect",
+      "escalated": true,
+      "procedures_found": 1,
+      "causal_paths": 2,
+      "tool_calls": 3,
+      "latency_ms": 9.05
+    },
+    {
+      "scenario": "Surface defect + RUL",
+      "priority_score": 0.7208,
+      "urgency_level": "HIGH",
+      "recommended_action": "schedule_maintenance",
+      "escalated": false,
+      "procedures_found": 2,
+      "causal_paths": 4,
+      "tool_calls": 3,
+      "latency_ms": 17.29
+    },
+    {
+      "scenario": "Critical RUL floor",
+      "priority_score": 0.82,
+      "urgency_level": "CRITICAL",
+      "recommended_action": "immediate_stop",
+      "escalated": true,
+      "procedures_found": 1,
+      "causal_paths": 2,
+      "tool_calls": 3,
+      "latency_ms": 9.42
+    },
+    {
+      "scenario": "Severe multimodal",
+      "priority_score": 0.8947,
+      "urgency_level": "CRITICAL",
+      "recommended_action": "immediate_stop",
+      "escalated": true,
+      "procedures_found": 2,
+      "causal_paths": 4,
+      "tool_calls": 3,
+      "latency_ms": 17.36
+    }
+  ],
+  "rl_digital_twin_3seeds": {
+    "reactive": {
+      "mean_reward": 80.0,
+      "std_reward": 0.0,
+      "failures_per_ep": 2.0,
+      "std_failures": 0.0,
+      "maintenances_per_ep": 0.0
+    },
+    "threshold": {
+      "mean_reward": 200.0,
+      "std_reward": 0.0,
+      "failures_per_ep": 0.0,
+      "std_failures": 0.0,
+      "maintenances_per_ep": 2.0
+    },
+    "tabular_q": {
+      "mean_reward": 177.23,
+      "std_reward": 10.6,
+      "failures_per_ep": 0.0,
+      "std_failures": 0.0,
+      "maintenances_per_ep": 2.347
+    },
+    "double_dqn": {
+      "mean_reward": 199.02,
+      "std_reward": 1.27,
+      "failures_per_ep": 0.0,
+      "std_failures": 0.0,
+      "maintenances_per_ep": 2.0
+    },
+    "ppo": {
+      "mean_reward": 180.0,
+      "std_reward": 16.17,
+      "failures_per_ep": 0.3333,
+      "std_failures": 0.2695,
+      "maintenances_per_ep": 1.667
+    }
+  }
+}

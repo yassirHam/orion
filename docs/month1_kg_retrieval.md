@@ -60,9 +60,9 @@ retrievers operate within ~2.6 pp of the ceiling.
 ## 3. Findings & Honest Caveats
 
 1. **Complementary strengths show up in MAP vs MRR**: KG-PPR achieves the highest
-   **MAP (95.9%)** because Personalized PageRank pulls up *all* structurally
-   connected incidents/SOPs for a fault mode, whereas BM25 wins **MRR (97.9%)**
-   and **Hit@5 (99.3%)** when exact sensor/SOP tokens appear in the query.
+   **MAP (95.1%)** because Personalized PageRank pulls up *all* structurally
+   connected incidents/SOPs for a fault mode, whereas BM25 wins **MRR (96.5%)**
+   and **Hit@5 (97.5%)** when exact sensor/SOP tokens appear in the query.
 2. **Semantic paraphrase is the hard regime**: all three retrievers drop from
    100% to ~85% nDCG@5 when exact sensor codes are replaced by domain
    paraphrases; Dense embeddings edge out BM25 (+0.5 pp) and KG-PPR (+1.0 pp)
