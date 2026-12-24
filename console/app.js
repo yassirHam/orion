@@ -728,7 +728,165 @@ new IntersectionObserver(([entry], observer) => {
     };
   }
 
+  // Graph RAG Diagnostic Chatbot (Live GET /kg/stats + POST /diagnose)
+  let ragMode = "graphrag";
+  const RAG_PRESETS = [
+    "T30 HPC Outlet Temperature rise",
+    "vib_rms bearing anomaly",
+    "Ps30 static pressure drop",
+    "bottle surface contamination",
+    "rackgear tooth wear",
+  ];
+  const GNN_DATA = {
+    FD001: { engines: 100, acc: "85.7%", mlp: "82.7%", nc: "94.4%", lp: "95.0%", best: "GraphSAGE / GCN" },
+    FD002: { engines: 259, acc: "86.0%", mlp: "84.0%", nc: "95.7%", lp: "95.2%", best: "R-GCN / GCN" },
+    FD003: { engines: 100, acc: "83.7%", mlp: "82.7%", nc: "94.0%", lp: "93.9%", best: "GAT / GCN" },
+    FD004: { engines: 248, acc: "78.6%", mlp: "79.7%", nc: "92.8%", lp: "93.4%", best: "GraphSAGE / GCN" },
+  };
+  const RETRIEVAL_BARS = [
+    ["RRF Fusion (nDCG@5)", 95.4, true],
+    ["Calibrated z-mean (nDCG@5)", 95.3, true],
+    ["Graph RAG Causal Paths", 97.8, true],
+    ["Dense RAG Causal Paths", 94.4, false],
+    ["Naive Score Avg (nDCG@5)", 84.3, false],
+  ];
+  const RL_POLICIES = [
+    ["Preventive Threshold (τ=0.22 · 0 ep)", 200.0, "0.000 fail/ep", true],
+    ["Double-DQN Scaled (180 ep)", 199.02, "0.000 fail/ep", true],
+    ["PPO Actor-Critic (240 ep)", 180.0, "0.333 fail/ep", false],
+    ["Tabular Q-Learning (300 ep)", 177.23, "0.000 fail/ep", false],
+    ["Reactive Baseline (0 ep)", 80.0, "2.000 fail/ep", false],
+  ];
+
+  function escHtml(str) {
+    return String(str ?? "").replace(/[&<>"']/g, (m) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[m]));
+  }
+
+  function appendChatBubble(role, html) {
+    const feed = select("#rag-feed");
+    if (!feed) return;
+    const div = document.createElement("div");
+    div.className = `chat-msg ${role}`;
+    div.innerHTML = html;
+    feed.appendChild(div);
+    feed.scrollTop = feed.scrollHeight;
+  }
+
+  async function runRagQuery(queryText) {
+    const q = (queryText || "").trim();
+    if (!q) return;
+    appendChatBubble("user", `<small class="chat-meta">You · ${escHtml(ragMode)}</small><p>${escHtml(q)}</p>`);
+    try {
+      const res = await fetch("/diagnose", {
+        method: "POST",
+        headers: { "Content-Type": "application/json", "X-Orion": "diagnose" },
+        body: JSON.stringify({ query: q, mode: ragMode }),
+      });
+      if (!res.ok) throw new Error(`HTTP ${res.status}`);
+      const d = await res.json();
+      const paths = (d.causal_paths || []).slice(0, 3).map((p) => `<span class="chat-tag">${escHtml(p)}</span>`).join("");
+      const cites = (d.citations || d.top_doc_ids || []).slice(0, 4).map((c) => `<span class="chat-cite">${escHtml(c)}</span>`).join("");
+      const fault = d.predicted_fault_mode ? `<b>Fault:</b> ${escHtml(d.predicted_fault_mode)}` : "";
+      const proc = d.recommended_procedure ? ` · <b>SOP:</b> ${escHtml(d.recommended_procedure)}` : "";
+      appendChatBubble(
+        "bot",
+        `<small class="chat-meta">ORION ${escHtml(d.mode)} · ${d.num_subgraph_nodes ?? 0} KG nodes</small>` +
+        `<p>${escHtml(d.grounded_summary || "No summary returned.")}</p>` +
+        (fault || proc ? `<p class="subcopy">${fault}${proc}</p>` : "") +
+        (paths ? `<div class="chat-tags">${paths}</div>` : "") +
+        (cites ? `<div class="chat-tags">${cites}</div>` : ""),
+      );
+    } catch (err) {
+      appendChatBubble("bot", `<small class="chat-meta">Offline / Error</small><p>Diagnosis failed (${escHtml(err.message)}). Run <code>python -m scripts.console</code> for live Graph RAG.</p>`);
+    }
+  }
+
+  fetch("/kg/stats")
+    .then((r) => (r.ok ? r.json() : null))
+    .then((s) => {
+      const el = select("#rag-kg-meta");
+      if (el && s) el.textContent = `${s.num_nodes} nodes · ${s.num_edges} edges · ${s.backend}`;
+    })
+    .catch(() => {});
+
+  const ragModeBox = select("#rag-modes");
+  if (ragModeBox) {
+    ragModeBox.onclick = (e) => {
+      const btn = e.target.closest("button[data-mode]");
+      if (!btn) return;
+      ragMode = btn.dataset.mode;
+      ragModeBox.querySelectorAll("button").forEach((b) => b.setAttribute("aria-pressed", String(b === btn)));
+    };
+  }
+
+  const ragPresetBox = select("#rag-presets");
+  if (ragPresetBox) {
+    ragPresetBox.innerHTML = RAG_PRESETS.map((q) => `<button type="button" data-q="${escHtml(q)}">${escHtml(q)}</button>`).join("");
+    ragPresetBox.onclick = (e) => {
+      const btn = e.target.closest("button[data-q]");
+      if (!btn) return;
+      const inp = select("#rag-input");
+      if (inp) inp.value = btn.dataset.q;
+      runRagQuery(btn.dataset.q);
+    };
+  }
+
+  const ragForm = select("#rag-form");
+  if (ragForm) {
+    ragForm.onsubmit = (e) => {
+      e.preventDefault();
+      const inp = select("#rag-input");
+      if (!inp || !inp.value.trim()) return;
+      const val = inp.value.trim();
+      inp.value = "";
+      runRagQuery(val);
+    };
+  }
+
+  function renderGnnSubset(key) {
+    const d = GNN_DATA[key];
+    const el = select("#gnn-stats");
+    if (!el || !d) return;
+    el.innerHTML = [
+      ["Best GNN Acc", `${d.acc} (MLP ${d.mlp})`],
+      ["Node AUROC", d.nc],
+      ["SOP Link Pred", `${d.lp} (MLP 50%)`],
+      ["Test Engines", `${d.engines} · ${d.best}`],
+    ].map(([k, v]) => `<div class="stat-cell"><small>${k}</small><b>${v}</b></div>`).join("");
+  }
+
+  const gnnBox = select("#gnn-subsets");
+  if (gnnBox) {
+    gnnBox.innerHTML = Object.keys(GNN_DATA)
+      .map((k, i) => `<button type="button" data-sub="${k}" aria-pressed="${i === 0}">${k}</button>`)
+      .join("");
+    gnnBox.onclick = (e) => {
+      const btn = e.target.closest("button[data-sub]");
+      if (!btn) return;
+      gnnBox.querySelectorAll("button").forEach((b) => b.setAttribute("aria-pressed", String(b === btn)));
+      renderGnnSubset(btn.dataset.sub);
+    };
+    renderGnnSubset("FD001");
+  }
+
+  const fusBars = select("#fusion-bars");
+  if (fusBars) {
+    fusBars.innerHTML = RETRIEVAL_BARS.map(
+      ([lbl, val, hi]) =>
+        `<div class="mini-bar-row"><span>${lbl}</span><div class="mini-track"><i style="width:${val}%" class="${hi ? "hi" : ""}"></i></div><b>${val.toFixed(1)}%</b></div>`,
+    ).join("");
+  }
+
+  const rlBars = select("#rl-bars");
+  if (rlBars) {
+    rlBars.innerHTML = RL_POLICIES.map(
+      ([lbl, val, note, hi]) =>
+        `<div class="mini-bar-row"><span>${lbl}</span><div class="mini-track"><i style="width:${(val / 200) * 100}%" class="${hi ? "hi" : ""}"></i></div><b>${val.toFixed(1)} · ${note}</b></div>`,
+    ).join("");
+  }
+
   renderCategoryViews();
   renderRecordedRul();
   runPlanner();
+  runRagQuery("T30 HPC Outlet Temperature rise");
 })();

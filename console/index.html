@@ -22,7 +22,8 @@
               <nav>
                 <a href="#lab">Inspect</a
                 ><a href="#compare">Compare</a><a href="#explain">Report</a
-                ><a href="#details">Engine life</a><a href="#planner">Planner</a>
+                ><a href="#details">Engine life</a><a href="#rag">Graph RAG</a
+                ><a href="#planner">Planner</a>
               </nav>
               <a class="repo" href="#workspace"
                 >Vision lab &nbsp;
@@ -350,6 +351,53 @@
             ></a>
           </section>
 
+          <section id="rag">
+            <div class="section-head">
+              <div>
+                <h2>Graph RAG &amp; knowledge graph</h2>
+              </div>
+              <span class="pill live" id="kg-stats-pill">Live · POST /diagnose</span>
+            </div>
+
+            <div class="chip-row" id="rag-modes" role="tablist" aria-label="Retrieval mode">
+              <button type="button" data-mode="graphrag" aria-pressed="true">Graph RAG (Grounded)</button>
+              <button type="button" data-mode="kg_only" aria-pressed="false">KG Only</button>
+              <button type="button" data-mode="dense_rag" aria-pressed="false">Dense RAG</button>
+            </div>
+
+            <div class="lab-grid">
+              <div class="panel chat-panel">
+                <div class="panel-top">
+                  <span class="panel-title">Diagnostic assistant</span>
+                  <span class="pill recorded" id="rag-kg-meta">224 nodes · 1,338 edges</span>
+                </div>
+                <div class="chip-row compact-chips" id="rag-presets" aria-label="Sample diagnostic queries"></div>
+                <div class="chat-feed" id="rag-feed" aria-live="polite"></div>
+                <form id="rag-form" class="chat-input-row">
+                  <input id="rag-input" type="text" placeholder="Ask about a sensor, defect, or fault mode (e.g. T30 HPC temperature rise)…" required />
+                  <button type="submit" id="rag-send">Diagnose</button>
+                </form>
+              </div>
+
+              <div class="panel">
+                <div class="panel-top">
+                  <span class="panel-title">PyG GNN &amp; retrieval fusion</span>
+                  <span class="pill recorded">707 NASA engines · 3 seeds</span>
+                </div>
+                <div class="chip-row compact-chips" id="gnn-subsets" role="tablist" aria-label="NASA C-MAPSS GNN subsets"></div>
+                <div class="stat-row" id="gnn-stats"></div>
+                <details open>
+                  <summary>Retrieval fusion (nDCG@5 / MAP)</summary>
+                  <div id="fusion-bars" class="mini-bars"></div>
+                </details>
+                <details>
+                  <summary>Telemetry-only GNN ablation</summary>
+                  <p class="subcopy">Masking incident text collapses a feature-only MLP to 13.0% accuracy and 53.9% LP AUROC. Leak-free residual PyG GNNs (GCN, GraphSAGE, R-GCN, GAT) recover 100.0% fault accuracy and 99.9–100.0% LP AUROC.</p>
+                </details>
+              </div>
+            </div>
+          </section>
+
           <section id="planner">
             <div class="section-head">
               <div>
@@ -403,6 +451,15 @@
                   <div id="plan-trace"></div>
                 </details>
               </div>
+            </div>
+
+            <div class="panel" style="margin-top:18px">
+              <div class="panel-top">
+                <span class="panel-title">Digital-twin RL policy benchmark</span>
+                <span class="pill recorded">3 seeds × 50 episodes · Simulation</span>
+              </div>
+              <div id="rl-bars" class="mini-bars"></div>
+              <p class="subcopy" style="margin-top:10px">Preventive threshold (τ = 0.22) scores highest (200.0) in the predictable digital-twin MDP; Double-DQN leads learned policies (199.02 ± 1.27, 0.000 failures/ep), followed by PPO (180.00 ± 16.17) and Tabular Q (177.23 ± 10.60), all well above Reactive (80.00, 2.000 failures/ep).</p>
             </div>
           </section>
           <footer class="row">

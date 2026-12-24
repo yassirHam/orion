@@ -1198,3 +1198,20 @@ article .plot svg {
 #workspace .plan-form label {display:flex;flex-direction:column;gap:6px;font-size:13px;color:var(--muted)}
 #workspace .plan-form input {padding:9px 11px;border:1px solid var(--edge);border-radius:6px;font:400 14px Jakarta,sans-serif;color:var(--ink);background:#fff}
 #workspace .plan-row {display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:10px}
+#workspace .compact-chips {margin-bottom:10px;gap:6px}
+#workspace .compact-chips button {font-size:12px;padding:6px 10px}
+#workspace .chat-panel {display:flex;flex-direction:column}
+#workspace .chat-feed {display:flex;flex-direction:column;gap:10px;max-height:320px;overflow-y:auto;padding:10px;border:1px solid var(--edge);border-radius:8px;background:#fafbfc;margin-bottom:10px}
+#workspace .chat-msg {padding:10px 12px;border-radius:8px;font-size:13.5px;line-height:1.5;animation:chatIn .28s cubic-bezier(.22,1,.36,1) both}
+#workspace .chat-msg.user {align-self:flex-end;max-width:86%;background:var(--accent);color:#fff}
+#workspace .chat-msg.user .chat-meta {color:rgba(255,255,255,.8)}
+#workspace .chat-msg.bot {align-self:flex-start;max-width:96%;background:#fff;border:1px solid var(--edge);color:var(--ink)}
+#workspace .chat-meta {display:block;font-size:11.5px;color:var(--muted);margin-bottom:4px;font-weight:600}
+#workspace .chat-msg p {margin:2px 0}
+#workspace .chat-tags {display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
+#workspace .chat-tag {font-size:11.5px;padding:3px 7px;border-radius:5px;background:#f1f5f9;color:var(--ink);font-family:monospace}
+#workspace .chat-cite {font-size:11.5px;padding:2px 7px;border-radius:5px;border:1px solid var(--edge);color:var(--accent)}
+#workspace .chat-input-row {display:flex;gap:8px;margin-top:auto}
+#workspace .chat-input-row input {flex:1;padding:10px 12px;border:1px solid var(--edge);border-radius:6px;font:400 14px Jakarta,sans-serif;color:var(--ink);background:#fff}
+#workspace .chat-input-row button {padding:10px 16px;white-space:nowrap}
+@keyframes chatIn {from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
